@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetsTogether 毛孩好物專門店｜寵物電商</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft JhengHei",sans-serif;}
+        :root{
+            --blue:#94C2E0;
+            --cream:#F8F4EB;
+            --red:#E65A45;
+            --dark:#333;
+            --light:#fff;
+        }
+        body{background:var(--cream);color:var(--dark);padding-bottom:100px;}
+        /* 頂部公告 */
+        .top-notice{background:var(--red);color:white;text-align:center;padding:8px;font-size:14px;}
+        /* 導覽列 */
+        nav{background:var(--light);display:flex;justify-content:space-between;align-items:center;padding:15px 5%;box-shadow:0 2px 8px #0001;position:sticky;top:0;z-index:99;}
+        .logo{font-size:24px;font-weight:bold;color:#226699;cursor:pointer;}
+        .nav-menu a{margin:0 12px;text-decoration:none;color:var(--dark);}
+        .nav-menu a:hover{color:#226699;}
+        .nav-right span{margin:0 8px;cursor:pointer;position:relative;}
+        .cart-badge{
+            position:absolute;
+            top:-8px;
+            right:-8px;
+            background:var(--red);
+            color:#fff;
+            width:18px;height:18px;
+            border-radius:50%;
+            font-size:12px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        /* 頁面切換模塊 */
+        .page{display:none;max-width:1400px;margin:0 auto;padding:50px 5%;}
+        .page.active{display:block;}
+        /* 購物車彈窗 */
+        .cart-modal{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background:rgba(0,0,0,0.5);
+            z-index:999;
+            display:none;
+        }
+        .cart-box{
+            width:90%;max-width:500px;
+            background:#fff;
+            margin:80px auto;
+            border-radius:12px;
+            overflow:hidden;
+        }
+        .cart-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:16px 20px;
+            background:#226699;
+            color:#fff;
+        }
+        .cart-close{cursor:pointer;font-size:22px;}
+        .cart-body{padding:20px;max-height:60vh;overflow-y:auto;}
+        .cart-empty{text-align:center;padding:40px 0;color:#777;}
+        .cart-item{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:12px 0;
+            border-bottom:1px solid #eee;
+        }
+        .item-info{flex:1;}
+        .item-qty{display:flex;align-items:center;gap:8px;margin-top:6px;}
+        .qty-btn{
+            width:26px;height:26px;
+            border:1px solid #ccc;
+            background:#fff;
+            cursor:pointer;
+        }
+        .item-del{color:var(--red);cursor:pointer;margin-left:10px;}
+        .cart-footer{padding:16px 20px;border-top:1px solid #eee;}
+        .cart-total{font-size:18px;font-weight:bold;margin-bottom:12px;}
+        .checkout-btn{
+            width:100%;
+            padding:12px;
+            border:none;
+            background:var(--red);
+            color:#fff;
+            border-radius:6px;
+            font-size:16px;
+            cursor:pointer;
+        }
+        /* 首頁Banner */
+        .banner{background:linear-gradient(135deg,#b8e0f5,#e0f0fa);padding:60px 5%;text-align:center;}
+        .banner h1{font-size:36px;margin-bottom:12px;}
+        .banner p{font-size:18px;margin-bottom:25px;}
+        .btn-red{background:var(--red);color:white;padding:12px 30px;border:none;border-radius:30px;font-size:16px;cursor:pointer;}
+        /* 商品區塊 */
+        .title{text-align:center;font-size:28px;margin-bottom:40px;position:relative;}
+        .title span{background:var(--red);color:white;padding:4px 12px;border-radius:6px;font-size:16px;margin-left:10px;}
+        .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:25px;}
+        .card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #00000f;}
+        .card-img{height:180px;background:#ddecf7;display:flex;align-items:center;justify-content:center;color:#666;font-size:14px;}
+        .card-body{padding:15px;}
+        .tag{display:inline-block;background:var(--red);color:white;font-size:12px;padding:3px 8px;border-radius:4px;margin-bottom:8px;}
+        .old-price{text-decoration:line-through;color:#999;font-size:14px;margin-right:8px;}
+        .new-price{font-size:20px;font-weight:bold;color:var(--red);}
+        .add-cart{width:100%;margin-top:12px;background:var(--blue);border:none;color:white;padding:9px;border-radius:6px;cursor:pointer;}
+        /* 優惠活動區 */
+        .promo-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:30px 0;}
+        .promo-item{background:white;padding:20px;border-radius:10px;border-left:6px solid #226699;}
+        /* 結帳頁樣式 */
+        .checkout-wrap{max-width:800px;margin:0 auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 12px #0002;}
+        .form-row{margin-bottom:18px;}
+        .form-row label{display:block;margin-bottom:6px;font-weight:bold;}
+        .form-row input,.form-row select,.form-row textarea{
+            width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:16px;
+        }
+        .order-list{border:1px solid #eee;border-radius:8px;padding:15px;margin:20px 0;}
+        .order-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;}
+        .total-row{font-size:18px;font-weight:bold;padding:10px 0;}
+        .submit-order{
+            width:100%;padding:14px;background:#E65A45;color:#fff;border:none;border-radius:8px;font-size:18px;cursor:pointer;
+        }
+        /* 頁尾 */
+        footer{background:#226699;color:white;padding:40px 5%;margin-top:50px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;}
+        footer h3{margin-bottom:15px;}
+        footer p{line-height:1.8;font-size:14px;opacity:0.9;}
+        .copyright{text-align:center;padding:20px;background:#1a5077;color:#ddd;font-size:13px;}
+    </style>
+</head>
+<body>
+    <!-- 頂部滾動公告 -->
+    <div class="top-notice">🔥 全店滿$300香港免運｜限時低至6折｜新客首單再減$50</div>
+
+    <!-- 導覽列 -->
+    <nav>
+        <div class="logo" onclick="switchPage('home')">PetsTogether</div>
+        <div class="nav-menu">
+            <a href="#flash" onclick="switchPage('home')">限時閃購</a>
+            <a href="#cat" onclick="switchPage('home')">貓咪專區</a>
+            <a href="#dog" onclick="switchPage('home')">狗狗專區</a>
+            <a href="#snack" onclick="switchPage('home')">零食營養品</a>
+            <span onclick="switchPage('checkout')">結帳頁</span>
+            <span onclick="switchPage('admin')">後台管理</span>
+        </div>
+        <div class="nav-right">
+            <span>🔍 搜尋</span>
+            <span id="cartOpenBtn">
+                🛒 購物車
+                <span class="cart-badge" id="cartCountBadge">0</span>
+            </span>
+            <span>👤 登入</span>
+        </div>
+    </nav>
+
+    <!-- 購物車彈窗 -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-box">
+            <div class="cart-header">
+                <h3>我的購物車</h3>
+                <span class="cart-close" id="cartCloseBtn">×</span>
+            </div>
+            <div class="cart-body" id="cartBody">
+                <div class="cart-empty">購物車暫無商品</div>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">合計金額：$<span id="totalPrice">0</span></div>
+                <button class="checkout-btn" onclick="goCheckout()">前往結帳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首頁頁面 -->
+    <div id="homePage" class="page active">
+        <!-- 首頁大Banner -->
+        <div class="banner">
+            <h1>夏日毛孩消暑大減價</h1>
+            <p>貓狗糧、冰墊、凍乾零食、驅蟲用品全場低至6折</p>
+            <button class="btn-red">立即搶購特價區</button>
+        </div>
+
+        <!-- 限時24小時閃購 -->
+        <section id="flash" class="section">
+            <h2 class="title">⏰ 24小時限時閃購 <span>每單限購2件</span></h2>
+            <div class="product-grid" id="productListHome"></div>
+        </section>
+
+        <!-- 貓咪專區 -->
+        <section id="cat" class="section">
+            <h2 class="title">🐱 貓咪專區 <span>滿2件85折</span></h2>
+            <div class="product-grid" id="catList"></div>
+        </section>
+
+        <!-- 狗狗專區 -->
+        <section id="dog" class="section">
+            <h2 class="title">🐶 狗狗專區 <span>滿$400減$60</span></h2>
+            <div class="product-grid" id="dogList"></div>
+        </section>
+
+        <!-- 零食營養品 -->
+        <section id="snack" class="section">
+            <h2 class="title">🍖 零食&營養品 <span>第二件半價</span></h2>
+            <div class="product-grid" id="snackList"></div>
+        </section>
+
+        <!-- 全店優惠活動 -->
+        <section class="section">
+            <h2 class="title">🎁 全店優惠一覽</h2>
+            <div class="promo-box">
+                <div class="promo-item">
+                    <h3>新客專享</h3>
+                    <p>首次下單立減$50，無消費門檻<br>免費附送寵物試吃禮包</p>
+                </div>
+                <div class="promo-item">
+                    <h3>滿額免運&滿減</h3>
+                    <p>滿$300香港全區免運<br>滿400減60｜滿600減110｜滿900減200</p>
+                </div>
+                <div class="promo-item">
+                    <h3>會員積分</h3>
+                    <p>消費$1=1積分，100積分抵$10<br>每月15號會員日全場88折</p>
+                </div>
+                <div class="promo-item">
+                    <h3>囤貨套餐優惠</h3>
+                    <p>貓咪日常套餐：原$512 特價$399<br>幼犬護理套餐：原$555 特價$429</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 結帳頁面 -->
+    <div id="checkoutPage" class="page">
+        <h2 class="title">📦 填寫訂單資料結帳</h2>
+        <div class="checkout-wrap">
+            <div class="form-row">
+                <label>姓名</label>
+                <input type="text" id="buyName" placeholder="請輸入收件人姓名">
+            </div>
+            <div class="form-row">
+                <label>聯絡電話</label>
+                <input type="tel" id="buyPhone" placeholder="香港手機號碼">
+            </div>
+            <div class="form-row">
+                <label>送貨地址（香港）</label>
+                <textarea id="buyAddr" rows="2" placeholder="屋苑、大廈、單位"></textarea>
+            </div>
+            <div class="form-row">
+                <label>付款方式</label>
+                <select id="payType">
+                    <option value="FPS轉數快">FPS轉數快</option>
+                    <option value="信用卡">信用卡</option>
+                    <option value="貨到付款">貨到付款</option>
+                </select>
+            </div>
+            <h3>訂單明細</h3>
+            <div class="order-list" id="checkoutOrderList"></div>
+            <div class="total-row">商品小計：$<span id="subTotal">0</span></div>
+            <div class="total-row" id="deliveryRow">運費：$<span id="deliveryFee">0</span></div>
+            <div class="total-row" style="color:#E65A45;">訂單總金額：$<span id="finalTotal">0</span></div>
+            <button class="submit-order" onclick="submitOrder()">確認提交訂單</button>
+        </div>
+    </div>
+
+    <!-- 後台管理頁面 -->
+    <div id="adminPage" class="page">
+        <h2 class="title">🔧 後台商品 & 訂單管理</h2>
+        <div style="background:#fff;padding:25px;border-radius:12px;margin-bottom:30px;">
+            <h3>新增 / 修改商品</h3>
+            <div class="form-row">
+                <label>商品名稱</label>
+                <input type="text" id="prodName">
+            </div>
+            <div class="form-row">
+                <label>售價</label>
+                <input type="number" id="prodPrice" min="1">
+            </div>
+            <div class="form-row">
+                <label>分類</label>
+                <select id="prodCate">
+                    <option value="flash">限時閃購</option>
+                    <option value="cat">貓咪專區</option>
+                    <option value="dog">狗狗專區</option>
+                    <option value="snack">零食營養品</option>
+                </select>
+            </div>
+            <button onclick="saveProduct()" style="padding:10px 20px;background:#226699;color:#fff;border:none;border-radius:6px;">儲存商品</button>
+        </div>
+        <div style="background:#fff;padding:25px;border-radius:12px;margin-bottom:30px;">
+            <h3>全部商品列表（可刪除）</h3>
+            <div id="adminProductList"></div>
+        </div>
+        <div style="background:#fff;padding:25px;border-radius:12px;">
+            <h3>顧客訂單記錄</h3>
+            <div id="orderRecordList"></div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer>
+        <div>
+            <h3>PetsTogether</h3>
+            <p>專營香港寵物優質食品、用品、保健品，全部原廠正貨保證</p>
+        </div>
+        <div>
+            <h3>客戶服務</h3>
+            <p>WhatsApp線上諮詢<br>7天未開封退換貨<br>24小時客服回覆</p>
+        </div>
+        <div>
+            <h3>配送資訊</h3>
+            <p>香港全區速遞<br>滿$300免運費<br>冷凍品保溫包配送</p>
+        </div>
+        <div>
+            <h3>追蹤我哋</h3>
+            <p>IG / Facebook專頁<br>定期發放隱藏優惠碼</p>
+        </div>
+    </footer>
+    <div class="copyright">©2026 PetsTogether 毛孩好物專門店｜寵物電商平台</div>
+
+<script>
+// 本地存儲 Key
+const STORAGE_PROD = "petProducts";
+const STORAGE_CART = "petCart";
+const STORAGE_ORDER = "petOrders";
+
+// 初始化商品資料
+function initDefaultProducts(){
+    const defaultProds = [
+        {name:"低敏雞肉凍乾（貓狗通用）",price:76,cate:"flash"},
+        {name:"小型貓犬降溫冰窩",price:119,cate:"flash"},
+        {name:"天然無谷幼貓糧1.5kg",price:160,cate:"flash"},
+        {name:"軟毛深層脫毛梳",price:45,cate:"flash"},
+        {name:"無谷低敏成貓糧2kg",price:238,cate:"cat"},
+        {name:"豆腐原味貓砂7L",price:88,cate:"cat"},
+        {name:"懸掛式貓抓窩",price:129,cate:"cat"},
+        {name:"貓咪魚肉濕包(12包裝)",price:69,cate:"cat"},
+        {name:"小型犬天然糧2kg",price:228,cate:"dog"},
+        {name:"超耐咬磨牙橡膠玩具",price:49,cate:"dog"},
+        {name:"透氣胸背+牽引繩套裝",price:109,cate:"dog"},
+        {name:"狗狗關節護理補充粉",price:148,cate:"dog"},
+        {name:"三文魚凍乾零食100g",price:98,cate:"snack"},
+        {name:"全齡羊乳營養罐(單罐)",price:22,cate:"snack"},
+        {name:"貓咪專用化毛膏120g",price:108,cate:"snack"},
+        {name:"全品種通用維他命片",price:99,cate:"snack"},
+    ];
+    if(!localStorage.getItem(STORAGE_PROD)){
+        localStorage.setItem(STORAGE_PROD,JSON.stringify(defaultProds));
+    }
+}
+
+// 讀取商品
+function getProducts(){
+    return JSON.parse(localStorage.getItem(STORAGE_PROD)) || [];
+}
+// 儲存商品
+function saveProducts(list){
+    localStorage.setItem(STORAGE_PROD,JSON.stringify(list));
+}
+
+// 頁面切換
+function switchPage(pageName){
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    if(pageName === "home") document.getElementById("homePage").classList.add("active");
+    if(pageName === "checkout"){
+        document.getElementById("checkoutPage").classList.add("active");
+        renderCheckout();
+    }
+    if(pageName === "admin"){
+        document.getElementById("adminPage").classList.add("active");
+        renderAdminProduct();
+        renderOrderList();
+    }
+}
+
+// 購物車全域
+let cartList = JSON.parse(localStorage.getItem(STORAGE_CART)) || [];
+const cartModal = document.getElementById('cartModal');
+const cartOpenBtn = document.getElementById('cartOpenBtn');
+const cartCloseBtn = document.getElementById('cartCloseBtn');
+const cartBody = document.getElementById('cartBody');
+const cartCountBadge = document.getElementById('cartCountBadge');
+const totalPriceDom = document.getElementById('totalPrice');
+
+// 初始化頁面
+window.onload = function(){
+    initDefaultProducts();
+    renderHomeProduct();
+    updateCartBadge();
+}
+
+// 渲染首頁商品
+function renderHomeProduct(){
+    const allProds = getProducts();
+    const flashWrap = document.getElementById("productListHome");
+    const catWrap = document.getElementById("catList");
+    const dogWrap = document.getElementById("dogList");
+    const snackWrap = document.getElementById("snackList");
+    flashWrap.innerHTML = "";
+    catWrap.innerHTML = "";
+    dogWrap.innerHTML = "";
+    snackWrap.innerHTML = "";
+
+    allProds.forEach(item=>{
+        const html = `
+            <div class="card">
+                <div class="card-img">商品圖：${item.name}</div>
+                <div class="card-body">
+                    <h4>${item.name}</h4>
+                    <p><span class="new-price">$${item.price}</span></p>
+                    <button class="add-cart" data-name="${item.name}" data-price="${item.price}">加入購物車</button>
+                </div>
+            </div>
+        `;
+        if(item.cate === "flash") flashWrap.innerHTML += html;
+        if(item.cate === "cat") catWrap.innerHTML += html;
+        if(item.cate === "dog") dogWrap.innerHTML += html;
+        if(item.cate === "snack") snackWrap.innerHTML += html;
+    })
+    // 綁定加入購物車按鈕
+    document.querySelectorAll('.add-cart').forEach(btn=>{
+        btn.onclick = function(){
+            const name = this.dataset.name;
+            const price = Number(this.dataset.price);
+            const exist = cartList.find(i=>i.name === name);
+            if(exist) exist.qty +=1;
+            else cartList.push({name,price,qty:1});
+            localStorage.setItem(STORAGE_CART,JSON.stringify(cartList));
+            updateCartBadge();
+            alert(`已加入：${name}`);
+        }
+    })
+}
+
+// 購物車彈窗
+cartOpenBtn.addEventListener('click', ()=>{
+    cartModal.style.display = 'block';
+    renderCart();
+});
+cartCloseBtn.addEventListener('click', ()=> cartModal.style.display = 'none');
+cartModal.addEventListener('click',e=>{if(e.target===cartModal) cartModal.style.display='none'});
+
+// 更新購物車數量標籤
+function updateCartBadge(){
+    let totalQty = cartList.reduce((sum,i)=>sum+i.qty,0);
+    cartCountBadge.innerText = totalQty;
+}
+
+// 渲染購物車
+function renderCart(){
+    if(cartList.length === 0){
+        cartBody.innerHTML = `<div class="cart-empty">購物車暫無商品</div>`;
+        totalPriceDom.innerText = '0';
+        return;
+    }
+    let html = '';
+    let total = 0;
+    cartList.forEach((item,idx)=>{
+        const sub = item.price * item.qty;
+        total += sub;
+        html += `
+        <div class="cart-item">
+            <div class="item-info">
+                <div>${item.name}</div>
+                <div>$${item.price}/件</div>
+                <div class="item-qty">
+                    <button class="qty-btn minus" data-i="${idx}">-</button>
+                    <span>${item.qty}</span>
+                    <button class="qty-btn plus" data-i="${idx}">+</button>
+                    <span class="item-del" data-i="${idx}">刪除</span>
+                </div>
+            </div>
+            <div>$${sub}</div>
+        </div>
+        `
+    })
+    cartBody.innerHTML = html;
+    totalPriceDom.innerText = total;
+    // 增減刪除
+    document.querySelectorAll(".minus").forEach(b=>b.onclick=()=>{
+        let i = Number(b.dataset.i);
+        if(cartList[i].qty>1) cartList[i].qty--;
+        else cartList.splice(i,1);
+        localStorage.setItem(STORAGE_CART,JSON.stringify(cartList));
+        updateCartBadge();renderCart();
+    })
+    document.querySelectorAll(".plus").forEach(b=>b.onclick=()=>{
+        let i = Number(b.dataset.i);
+        cartList[i].qty++;
+        localStorage.setItem(STORAGE_CART,JSON.stringify(cartList));
+        updateCartBadge();renderCart();
+    })
+    document.querySelectorAll(".item-del").forEach(b=>b.onclick=()=>{
+        let i = Number(b.dataset.i);
+        cartList.splice(i,1);
+        localStorage.setItem(STORAGE_CART,JSON.stringify(cartList));
+        updateCartBadge();renderCart();
+    })
+}
+
+// 跳轉結帳
+function goCheckout(){
+    cartModal.style.display = "none";
+    switchPage("checkout");
+}
+
+// 渲染結帳頁金額、商品
+function renderCheckout(){
+    cartList = JSON.parse(localStorage.getItem(STORAGE_CART)) || [];
+    let orderHtml = "";
+    let subTotal = 0;
+    cartList.forEach(item=>{
+        let sub = item.price * item.qty;
+        subTotal += sub;
+        orderHtml += `<div class="order-item"><span>${item.name} x${item.qty}</span><span>$${sub}</span></div>`;
+    })
+    document.getElementById("checkoutOrderList").innerHTML = orderHtml || "購物車無商品";
+    document.getElementById("subTotal").innerText = subTotal;
+    // 運費規則：滿300免運，否則$30
+    let delivery = subTotal >= 300 ? 0 : 30;
+    document.getElementById("deliveryFee").innerText = delivery;
+    document.getElementById("finalTotal").innerText = subTotal + delivery;
+}
+
+// 提交訂單
+function submitOrder(){
+    const name = document.getElementById("buyName").value.trim();
+    const phone = document.getElementById("buyPhone").value.trim();
+    const addr = document.getElementById("buyAddr").value.trim();
+    const pay = document.getElementById("payType").value;
+    if(!name || !phone || !addr){
+        alert("請填寫完整收件資料！");
+        return;
+    }
+    if(cartList.length === 0){
+        alert("購物車沒有商品！");
+        return;
+    }
+    // 組訂單
+    let subTotal = cartList.reduce((s,i)=>s+i.price*i.qty,0);
+    let delivery = subTotal >= 300 ? 0 : 30;
+    let orderTotal = subTotal + delivery;
+    let orderId = "ORD"+Date.now();
+    let newOrder = {
+        orderId,
+        name,phone,addr,pay,
+        items:JSON.parse(JSON.stringify(cartList)),
+        subTotal,delivery,orderTotal,
+        time:new Date().toLocaleString()
+    };
+    // 存入訂單
+    let orderList = JSON.parse(localStorage.getItem(STORAGE_ORDER)) || [];
+    orderList.unshift(newOrder);
+    localStorage.setItem(STORAGE_ORDER,JSON.stringify(orderList));
+    // 清空購物車
+    cartList = [];
+    localStorage.setItem(STORAGE_CART,JSON.stringify(cartList));
+    updateCartBadge();
+    alert(`訂單提交成功！訂單編號：${orderId}`);
+    switchPage("home");
+}
+
+// ========== 後台管理功能 ==========
+// 新增/儲存商品
+function saveProduct(){
+    let name = document.getElementById("prodName").value.trim();
+    let price = Number(document.getElementById("prodPrice").value);
+    let cate = document.getElementById("prodCate").value;
+    if(!name || price<=0){
+        alert("請填寫正確商品名稱與售價");
+        return;
+    }
+    let prods = getProducts();
+    prods.push({name,price,cate});
+    saveProducts(prods);
+    document.getElementById("prodName").value = "";
+    document.getElementById("prodPrice").value = "";
+    renderHomeProduct();
+    renderAdminProduct();
+    alert("商品新增成功！");
+}
+
+// 後台渲染商品列表
+function renderAdminProduct(){
+    const wrap = document.getElementById("adminProductList");
+    const prods = getProducts();
+    if(prods.length === 0){
+        wrap.innerHTML = "<p>暫無商品</p>";
+        return;
+    }
+    let html = "";
+    prods.forEach((item,idx)=>{
+        html += `
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ddd;">
+            <div>${item.name}｜$${item.price}｜分類:${item.cate}</div>
+            <button onclick="delProduct(${idx})" style="color:#fff;background:#E65A45;border:none;padding:4px 8px;border-radius:4px;">刪除</button>
+        </div>
+        `
+    })
+    wrap.innerHTML = html;
+}
+
+// 刪除商品
+function delProduct(index){
+    let list = getProducts();
+    list.splice(index,1);
+    saveProducts(list);
+    renderHomeProduct();
+    renderAdminProduct();
+}
+
+// 後台渲染訂單
+function renderOrderList(){
+    const wrap = document.getElementById("orderRecordList");
+    const orders = JSON.parse(localStorage.getItem(STORAGE_ORDER)) || [];
+    if(orders.length === 0){
+        wrap.innerHTML = "<p>暫無顧客訂單</p>";
+        return;
+    }
+    let html = "";
+    orders.forEach(ord=>{
+        let itemText = "";
+        ord.items.forEach(i=> itemText += `${i.name} x${i.qty} `);
+        html += `
+        <div style="border:1px solid #ddd;padding:15px;margin-bottom:12px;border-radius:8px;">
+            <h4>訂單編號：${ord.orderId}</h4>
+            <p>時間：${ord.time}</p>
+            <p>收件人：${ord.name}｜電話：${ord.phone}</p>
+            <p>地址：${ord.addr}</p>
+            <p>付款方式：${ord.pay}</p>
+            <p>商品：${itemText}</p>
+            <p>小計$${ord.subTotal}｜運費$${ord.delivery}｜總金額$${ord.orderTotal}</p>
+        </div>
+        `
+    })
+    wrap.innerHTML = html;
+}
+</script>
+</body>
+</html>
